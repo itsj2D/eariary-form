@@ -122,6 +122,17 @@ du fichier JSON dans la section `[gcp_service_account]`. Garder les `\n` de `pri
 La géolocalisation des navigateurs ne fonctionne qu'en **HTTPS** : il faut donc un hébergement
 HTTPS, pas un simple `http://adresse-ip:8501`.
 
+En production :
+
+| Application | Fichier | Adresse |
+|---|---|---|
+| Formulaire d'enrôlement | `app.py` | https://eariary-form.streamlit.app |
+| Carte des marchands | `carte.py` | https://eariary-marchand.streamlit.app |
+
+Dépôt : [`itsj2D/eariary-form`](https://github.com/itsj2D/eariary-form) (privé). Chaque push sur
+`main` redéploie les deux applications. L'adresse se change dans *Settings > General > App URL* ;
+l'ancienne cesse alors de fonctionner.
+
 1. Mettre ce dossier dans un dépôt GitHub **privé** (le `.gitignore` exclut déjà les secrets).
 2. Sur https://share.streamlit.io : *Create app*, choisir le dépôt, fichier principal `app.py`.
 3. *Advanced settings > Secrets* : coller tout le contenu de votre `secrets.toml`.
@@ -137,7 +148,7 @@ filtres par ville, catégorie, agent, canal et période, fiche du marchand avec 
 sur un point ou une ligne du tableau. Les marchands sans position GPS restent dans le tableau.
 
 - En local : `streamlit run carte.py`.
-- En ligne : sur https://share.streamlit.io, une deuxième application sur le même dépôt, fichier
+- En ligne : https://eariary-marchand.streamlit.app. Pour la recréer : sur https://share.streamlit.io, une deuxième application sur le même dépôt, fichier
   principal `carte.py`, avec les mêmes secrets. Limiter l'accès (*Settings > Sharing*) aux
   personnes autorisées : la carte montre les téléphones des marchands.
 
