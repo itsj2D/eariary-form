@@ -206,3 +206,44 @@ def test_groupes_doublons():
     g = stats.groupes_doublons(ms)
     assert g["1"] == g["2"] == g["3"]
     assert "4" not in g and "5" not in g
+
+
+# ------------------------------------------------------------ carte.py de bout en bout
+
+def test_carte_trois_onglets(monkeypatch):
+    from unittest import mock
+
+    import gspread
+    import streamlit as st
+    from google.oauth2 import service_account
+    from streamlit.testing.v1 import AppTest
+
+    from test_app import LISTES, MARCHANDS, journal_exemple
+
+    st.cache_data.clear()
+    st.cache_resource.clear()
+    journal = journal_exemple()
+    journal.append(ligne("01/10/2026", "Aina", "Boutique Soa", "Accepté", tel="0341111111"))
+    c = FauxClasseur({"Journal": FausseFeuille(journal), "Marchands": FausseFeuille(MARCHANDS),
+                      "Listes": FausseFeuille(LISTES)})
+    monkeypatch.setattr(service_account.Credentials, "from_service_account_info",
+                        staticmethod(lambda info, scopes: object()))
+    client = mock.Mock()
+    client.open_by_key.return_value = c
+    monkeypatch.setattr(gspread, "authorize", lambda creds: client)
+
+    at = AppTest.from_file(str(RACINE / "carte.py"), default_timeout=30)
+    at.secrets["sheet_id"] = "test"
+    at.secrets["gcp_service_account"] = {"type": "service_account"}
+    at.run()
+    assert not at.exception, at.exception
+    assert [t.label for t in at.tabs][:3] == ["🗺️ Carte", "📋 Marchands", "👥 Agents"]
+
+    # Recherche par téléphone écrit autrement
+    next(t for t in at.text_input if t.label == "Rechercher").input("0341111111").run()
+    assert not at.exception, at.exception
+    assert any("1 marchand(s)" in m.value for m in at.markdown)
+
+    # Période « 7 jours » dans l'onglet Agents
+    at.segmented_control(key="periode_agents").set_value("7 jours").run()
+    assert not at.exception, at.exception

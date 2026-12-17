@@ -141,11 +141,32 @@ l'ancienne cesse alors de fonctionner.
 Pour restreindre l'accès : *Settings > Sharing* de l'application Streamlit, inviter les adresses
 email des agents.
 
-### 5. Carte des marchands onboardés (`carte.py`)
+### 5. Carte des marchands et suivi des agents (`carte.py`)
 
-Carte de tous les marchands au statut final « Accepté » (onglet Marchands), aux couleurs du logo :
-filtres par ville, catégorie, agent, canal et période, fiche du marchand avec ses photos au clic
-sur un point ou une ligne du tableau. Les marchands sans position GPS restent dans le tableau.
+Trois onglets :
+
+- **Carte** : tous les marchands au statut final « Accepté » (onglet Marchands), aux couleurs du
+  logo, fiche du marchand avec ses photos au clic sur un point. Les marchands sans position GPS
+  sont dans l'onglet Marchands. Filtres (ville, catégorie, agent, canal, période, photos) dans
+  la barre latérale, communs aux onglets Carte et Marchands.
+- **Marchands** : liste des marchands acceptés. Recherche unique dans le nom, le téléphone (quel
+  que soit son format : `0341234567`, `+261 34 12 345 67`…), la ville, l'agent et la catégorie,
+  sans tenir compte des accents. Filtres Saisie BFM (statut de la dernière ligne « Accepté » du
+  Journal ; vide = À saisir), fiches incomplètes (sans GPS, sans photo, sans téléphone) et
+  doublons probables (même téléphone, ou même nom dans la même ville : même n° dans la colonne
+  Doublon). Choix des colonnes, **export Excel ou CSV** de ce qui est affiché.
+- **Agents** : suivi du jour (ou d'hier, 7 jours, ce mois). Par agent : contacts, acceptés,
+  refusés, à relancer, taux, objectif, relances en retard, marchands en attente de saisie BFM,
+  dernière saisie, courbe des 7 derniers jours. **⚠** (vue du jour) : aucune saisie aujourd'hui,
+  au moins une relance en retard (date de rappel passée), ou taux inférieur à la moitié de celui
+  de l'équipe à partir de 5 contacts. Cliquer sur un agent montre ses contacts, ses relances en
+  retard et ses marchands en attente BFM, exportables en CSV.
+  - Les **acceptés** viennent de l'onglet Marchands (agent crédité, date d'acceptation) ; les
+    contacts, refusés et relances viennent du Journal. Une relance sans date de rappel est comptée
+    à part (« relances sans date ») et ne déclenche pas ⚠.
+  - **Objectif du jour** : ajouter dans l'onglet **Listes** une colonne d'en-tête **`Objectif`**
+    (n'importe où) et y mettre, sur la ligne de chaque agent, son nombre de contacts par jour.
+    Sur plusieurs jours, l'objectif est multiplié par le nombre de jours du lundi au samedi.
 
 - En local : `streamlit run carte.py`.
 - En ligne : https://eariary-marchand.streamlit.app. Pour la recréer : sur https://share.streamlit.io, une deuxième application sur le même dépôt, fichier
@@ -163,7 +184,7 @@ recours affiche un lien Drive à la place de chaque photo.
 ```bash
 pip install -r requirements-dev.txt
 streamlit run app.py          # http://localhost:8501 (la géolocalisation marche sur localhost)
-python -m pytest -q tests     # 35 tests, sans connexion à Google
+python -m pytest -q tests     # 53 tests, sans connexion à Google
 ```
 
 ## Côté agent
@@ -180,7 +201,8 @@ Autorisations > Position > Autoriser, puis recharger la page.
 | Fichier | Rôle |
 |---|---|
 | `app.py` | Interface Streamlit (formulaire des agents) |
-| `carte.py` | Carte des marchands onboardés, avec leurs photos |
+| `carte.py` | Carte des marchands, liste avec recherche et export, suivi des agents |
+| `stats.py` | Calculs des onglets Marchands et Agents (relances, attente BFM, KPI, doublons) |
 | `assets/logo-eariary.png` | Logo eAriary (recadré) |
 | `sheets.py` | Lecture des listes, contrôles, écriture dans le Journal |
 | `photos.py` | Compression des photos et envoi au script Google |
@@ -188,4 +210,5 @@ Autorisations > Position > Autoriser, puis recharger la page.
 | `apps_script/Formulaire.gs` | Formulaire Google pour compléter les détails des marchands |
 | `apps_script/Modifications.gs` | Date du jour pour un ancien contact passé à « Accepté », anciennes lignes protégées |
 | `tests/test_app.py` | Tests sur un faux Google Sheet (écriture, doublons, GPS, interface) |
+| `tests/test_stats.py` | Tests des statistiques et des trois onglets de la carte |
 | `.streamlit/secrets.toml.example` | Modèle des secrets |
